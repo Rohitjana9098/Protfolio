@@ -611,7 +611,7 @@
     </div>
 
     <!-- Chat Messages Thread -->
-    <div aria-live="polite" aria-relevant="additions" class="p-4 space-y-3 max-h-[380px] overflow-y-auto text-xs" id="ai-agent-messages">
+    <div aria-live="polite" aria-relevant="additions" class="p-4 space-y-3 max-h-[380px] overflow-y-auto text-xs" data-lenis-prevent id="ai-agent-messages">
       <div class="bg-neutral-900/80 border border-neutral-800/80 rounded-xl p-3 text-neutral-300 leading-relaxed" data-ai-welcome>
         Hi! I'm Rohit's AI portfolio assistant. Ask me about his skills, projects, education, internships, or experience.
       </div>
@@ -713,5 +713,31 @@
   })();
 </script>
 <!-- END: FloatingAIAgent -->
+<style>
+  #ai-agent-panel:not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 3rem);
+  }
+
+  #ai-agent-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 380px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #ai-agent-form {
+    flex: 0 0 auto;
+  }
+
+  @supports (height: 100dvh) {
+    #ai-agent-panel:not(.hidden) {
+      max-height: calc(100dvh - 3rem);
+    }
+  }
+</style>
 
 </body></html>
