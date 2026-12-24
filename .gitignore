@@ -12,3 +12,22 @@ desktop.ini
 
 # Corrupt placeholder (28 bytes, not a valid image)
 stitch_personal_portfolio_website/screen.png
+# Python virtual environments
+.venv/
+venv/
+**/.venv/
+**/venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+
+# ChromaDB
+**/chroma_db/
+
+# Logs
+*.log

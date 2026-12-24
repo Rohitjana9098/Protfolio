@@ -1,0 +1,19 @@
+# Python environments
+.venv/
+venv/
+**/.venv/
+**/venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+
+# ChromaDB
+**/chroma_db/
+
+# Logs
+*.log

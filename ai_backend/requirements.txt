@@ -1,0 +1,20 @@
+# Web Framework
+fastapi
+uvicorn[standard]
+
+# LangChain
+langchain-core
+langchain-groq
+langchain-huggingface
+langchain-chroma
+langchain-community
+langchain-text-splitters
+
+# Embeddings
+sentence-transformers
+
+# PDF Processing
+pypdf
+
+# Environment Variables
+python-dotenv
