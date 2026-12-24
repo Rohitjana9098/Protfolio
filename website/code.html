@@ -611,24 +611,9 @@
     </div>
 
     <!-- Chat Messages Thread -->
-    <div class="p-4 space-y-3 max-h-[380px] overflow-y-auto text-xs" id="ai-agent-messages">
-      <div class="bg-neutral-900/80 border border-neutral-800/80 rounded-xl p-3 text-neutral-300 leading-relaxed">
-        <span class="font-mono text-[10px] uppercase tracking-widest text-emerald-400 block mb-1">LIVE KNOWLEDGE BASE</span>
-        Connected to Rohit Jana&#39;s portfolio index. Ask about his AI/ML builds, internships, or technical stack.
-      </div>
-      <div class="bg-white text-black rounded-xl px-3 py-2 ml-8 font-mono text-[11px] leading-snug">
-        What AI/ML projects has Rohit built?
-      </div>
-      <div class="bg-neutral-900/90 border border-neutral-800 rounded-xl p-3 text-neutral-300 leading-relaxed mr-4 space-y-2">
-        <p>Rohit has built three core applied AI/ML systems:</p>
-        <ul class="space-y-1 text-[11px] text-neutral-400 font-mono">
-          <li><span class="text-white">01. FaceLog-AI</span> — Facial &amp; voice attendance (Streamlit, Supabase)</li>
-          <li><span class="text-white">02. MNIST Engine</span> — MLP &amp; CNN built from scratch in NumPy</li>
-          <li><span class="text-white">03. AI Gym Trainer</span> — Real-time pose tracking (OpenCV, MediaPipe)</li>
-        </ul>
-        <div class="pt-1 border-t border-neutral-800/80 font-mono text-[9px] uppercase tracking-widest text-emerald-400/80">
-          SOURCE: PORTFOLIO PROJECTS · GITHUB
-        </div>
+    <div aria-live="polite" aria-relevant="additions" class="p-4 space-y-3 max-h-[380px] overflow-y-auto text-xs" id="ai-agent-messages">
+      <div class="bg-neutral-900/80 border border-neutral-800/80 rounded-xl p-3 text-neutral-300 leading-relaxed" data-ai-welcome>
+        Hi! I'm Rohit's AI portfolio assistant. Ask me about his skills, projects, education, internships, or experience.
       </div>
       <div class="flex flex-wrap gap-1.5 pt-1" id="ai-agent-suggestions">
         <button class="ai-prompt-chip font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md border border-neutral-800 bg-neutral-900/70 text-neutral-300 hover:border-neutral-600 hover:text-white transition-colors cursor-pointer" data-prompt="Tell me about his IBM &amp; Deloitte experience" type="button">IBM &amp; Deloitte</button>
@@ -640,7 +625,7 @@
     <!-- Chat Input Bar -->
     <form class="p-3 border-t border-neutral-800/90 bg-graphite/70 flex items-center gap-2" id="ai-agent-form">
       <input autocomplete="off" class="flex-1 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-500 font-mono focus:outline-none focus:border-neutral-600" id="ai-agent-input" placeholder="Ask about Rohit&#39;s work..." type="text">
-      <button aria-label="Send query" class="px-3 py-2 rounded-lg bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer" type="submit">Ask →</button>
+      <button aria-label="Send query" class="px-3 py-2 rounded-lg bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" id="ai-agent-submit" type="submit">Ask →</button>
     </form>
   </div>
 </div>
@@ -651,63 +636,80 @@
     const closeBtn = document.getElementById('ai-agent-close');
     const form = document.getElementById('ai-agent-form');
     const input = document.getElementById('ai-agent-input');
+    const submitButton = document.getElementById('ai-agent-submit');
     const messages = document.getElementById('ai-agent-messages');
     const chips = document.querySelectorAll('.ai-prompt-chip');
+    const apiBaseUrl = (window.ROHIT_AI_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+    let isWaiting = false;
 
-    if (!trigger || !panel) return;
+    if (!trigger || !panel || !form || !input || !messages) return;
 
     function togglePanel(forceOpen) {
-      const isHidden = panel.classList.contains('hidden');
-      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isHidden;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !shouldOpen);
       trigger.setAttribute('aria-expanded', String(shouldOpen));
-      if (shouldOpen && input) {
-        setTimeout(() => input.focus(), 50);
-      }
+      if (shouldOpen) setTimeout(() => input.focus(), 50);
     }
 
-    function appendReply(query) {
-      const userBubble = document.createElement('div');
-      userBubble.className = 'bg-white text-black rounded-xl px-3 py-2 ml-6 font-mono text-[11px]';
-      userBubble.textContent = query;
-      messages.appendChild(userBubble);
+    function appendMessage(text, role) {
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'bg-white text-black rounded-xl px-3 py-2 ml-8 font-mono text-[11px] leading-snug whitespace-pre-wrap break-words'
+        : 'bg-neutral-900/90 border border-neutral-800 rounded-xl p-3 text-neutral-300 leading-relaxed mr-4 whitespace-pre-wrap break-words';
+      bubble.textContent = text;
+      messages.appendChild(bubble);
+      messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+      return bubble;
+    }
 
-      const lower = query.toLowerCase();
-      let answer = "Rohit Jana is a B.Tech CSE (2023–2027) student at Brainware University (CGPA 8.5/10) specializing in AI/ML, Data Analytics, and Computer Vision.";
-      if (lower.includes('project')) {
-        answer = "Featured builds include FaceLog-AI (facial & voice attendance with Streamlit + Supabase), an MNIST CNN/MLP engine built from scratch in NumPy, and a Real-Time AI Gym Trainer using OpenCV & MediaPipe.";
-      } else if (lower.includes('experience') || lower.includes('ibm') || lower.includes('deloitte')) {
-        answer = "Rohit completed an offline AI/ML Industrial Training & Internship at IBM (Jun–Nov 2026) and a Data Analytics Virtual Internship at Deloitte (Jan 2026).";
-      } else if (lower.includes('stack') || lower.includes('skill')) {
-        answer = "Core stack: Python, SQL, PyTorch, Scikit-Learn, NumPy, Pandas, OpenCV, MediaPipe, Flask, Streamlit, and Supabase.";
+    async function submitQuestion(rawQuestion) {
+      const question = rawQuestion.trim();
+      if (!question || isWaiting) return;
+      isWaiting = true;
+      input.disabled = true;
+      if (submitButton) submitButton.disabled = true;
+      chips.forEach(chip => { chip.disabled = true; });
+      appendMessage(question, 'user');
+      const reply = appendMessage('Thinking...', 'assistant');
+
+      try {
+        const response = await fetch(`${apiBaseUrl}/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question })
+        });
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+        const data = await response.json();
+        if (typeof data.answer !== 'string' || !data.answer.trim()) {
+          throw new Error('The assistant returned an empty answer');
+        }
+        reply.textContent = data.answer;
+      } catch (error) {
+        console.error('ASK ROHIT.AI request failed:', error);
+        reply.textContent = 'Sorry, I could not reach the AI assistant right now. Please check that the backend is running and try again.';
+        reply.classList.add('text-neutral-400');
+      } finally {
+        isWaiting = false;
+        input.disabled = false;
+        if (submitButton) submitButton.disabled = false;
+        chips.forEach(chip => { chip.disabled = false; });
+        messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+        if (!panel.classList.contains('hidden')) input.focus();
       }
-
-      const botBubble = document.createElement('div');
-      botBubble.className = 'bg-neutral-900/90 border border-neutral-800 rounded-xl p-3 text-neutral-300 leading-relaxed mr-4';
-      botBubble.textContent = answer;
-      messages.appendChild(botBubble);
-      messages.scrollTop = messages.scrollHeight;
     }
 
     trigger.addEventListener('click', () => togglePanel());
     if (closeBtn) closeBtn.addEventListener('click', () => togglePanel(false));
-
     chips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const prompt = chip.getAttribute('data-prompt') || chip.textContent;
-        appendReply(prompt);
-      });
+      chip.addEventListener('click', () => submitQuestion(chip.getAttribute('data-prompt') || chip.textContent));
     });
-
-    if (form && input) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = input.value.trim();
-        if (!val) return;
-        appendReply(val);
-        input.value = '';
-      });
-    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const question = input.value;
+      if (!question.trim() || isWaiting) return;
+      input.value = '';
+      submitQuestion(question);
+    });
   })();
 </script>
 <!-- END: FloatingAIAgent -->
