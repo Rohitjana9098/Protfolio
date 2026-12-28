@@ -1,6 +1,6 @@
 from langchain_community.document_loaders import PyPDFLoader
 
-PDF_PATH = r"D:\Personal Protfolio\ai_backend\data\Rohit_Jana_CV.pdf"
+PDF_PATH = r"D:\Personal Protfolio\ai_backend\data\Rohit_Jana_Resuma.pdf"
 
 loader = PyPDFLoader(PDF_PATH)
 

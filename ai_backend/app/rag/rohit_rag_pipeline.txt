@@ -1,0 +1,127 @@
+ROHIT'S PORTFOLIO RAG PIPELINE
+==============================
+
+
+A) KNOWLEDGE BASE CREATION / INDEXING
+-------------------------------------
+
+data/Rohit_Jana_CV.pdf
+        |
+        v
+app/rag/document_loader.py
+        |
+        v
+app/rag/text_splitter.py
+        |
+        v
+Embedding Model
+all-MiniLM-L6-v2
+        |
+        v
+app/rag/vector_store.py
+        |
+        v
+ChromaDB
+chroma_db/
+Collection: rohit_portfolio
+
+
+B) USER QUESTION / RETRIEVAL / ANSWER
+------------------------------------
+
+USER
+ |
+ | Question
+ v
+Frontend
+ |
+ | POST /chat
+ v
+app/main.py
+ |
+ v
+app/chat.py
+ |
+ v
+app/rag/retriever.py
+ |
+ | Search query
+ v
+Embedding Model
+all-MiniLM-L6-v2
+ |
+ | Query vector
+ v
+ChromaDB
+chroma_db/
+Collection: rohit_portfolio
+ |
+ | Relevant document chunks
+ v
+app/rag/retriever.py
+ |
+ | Retrieved context
+ v
+app/chat.py
+ |
+ | Question + Retrieved Context
+ v
+Groq LLM
+ |
+ | Generated answer
+ v
+app/main.py
+ |
+ v
+Frontend
+ |
+ v
+USER
+
+
+C) FILE / COMPONENT MAP
+-----------------------
+
+data/Rohit_Jana_CV.pdf
+        |
+        v
+app/rag/document_loader.py
+        |
+        v
+app/rag/text_splitter.py
+        |
+        v
+Embedding Model: all-MiniLM-L6-v2
+        |
+        v
+app/rag/vector_store.py
+        |
+        v
+chroma_db/ [ChromaDB]
+
+
+USER QUESTION
+        |
+        v
+app/main.py
+        |
+        v
+app/chat.py
+        |
+        v
+app/rag/retriever.py
+        |
+        v
+chroma_db/ [ChromaDB]
+        |
+        v
+app/chat.py
+        |
+        v
+Groq LLM
+        |
+        v
+app/main.py
+        |
+        v
+FRONTEND RESPONSE
