@@ -115,12 +115,6 @@ window.ROHIT_AI_API_BASE_URL = 'https://your-backend-url';
 - **Frontend**: Deployed on [Vercel](https://vercel.com) — connect this repo and set the root directory to `/website` (or deploy the static `index.html`).
 - **Backend**: Deploy the FastAPI app (e.g., Railway, Render, Fly.io, or a VPC) and update `ROHIT_AI_API_BASE_URL` on the frontend.
 
-## 📬 Contact
-
-- **Email**: [rohitjana9098@gmail.com](mailto:rohitjana9098@gmail.com)
-- **GitHub**: [github.com/Rohitjana9098](https://github.com/Rohitjana9098)
-- **LinkedIn**: [linkedin.com/in/rohit9098](https://www.linkedin.com/in/rohit9098)
-- **Location**: Hooghly / Kolkata, West Bengal, India
 
 ---
 
