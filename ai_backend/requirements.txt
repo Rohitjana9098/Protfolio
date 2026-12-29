@@ -5,12 +5,13 @@ uvicorn[standard]
 # LangChain
 langchain-core
 langchain-groq
+langchain-huggingface
 langchain-chroma
 langchain-community
 langchain-text-splitters
 
-# Lightweight Embeddings (ONNX)
-fastembed
+# Embeddings
+sentence-transformers
 
 # PDF Processing
 pypdf

@@ -1,12 +1,9 @@
-
 from langchain_chroma import Chroma
-from langchain_community.embeddings import FastEmbedEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 
-# 1. Initialize lightweight embeddings
-embeddings = FastEmbedEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2",
-    threads=1,
-    batch_size=8
+# 1. Initialize embeddings
+embeddings = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2"
 )
 
 # 2. Connect to existing ChromaDB
