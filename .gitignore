@@ -9,6 +9,8 @@ desktop.ini
 # Editor / AI tooling artifacts
 .codebase-memory/
 *.log
+**/chroma_db_backup/
+ai_backend/chroma_db.zip
 
 # Corrupt placeholder (28 bytes, not a valid image)
 stitch_personal_portfolio_website/screen.png
